@@ -133,7 +133,9 @@ describe('encryption key on sign-in', () => {
     expect(keyCalls()).toHaveLength(1)
     const [, init] = keyCalls()[0]!
     expect(JSON.parse(String(init?.body))).toEqual({ purpose: 'ENCRYPTION', rotate: false })
-    expect((init?.headers as Record<string, string>)['X-Cipher-Password']).toBe('SuperSecret123!')
+    expect((init?.headers as Record<string, string> | undefined)?.['X-Cipher-Password']).toBe(
+      'SuperSecret123!',
+    )
     vi.unstubAllGlobals()
   })
 

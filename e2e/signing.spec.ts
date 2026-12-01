@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 import { expect, test } from '@playwright/test'
 
-import { openRecord, PATIENT, signIn } from './helpers.js'
+import { openRecord, PATIENT, recordCard, signIn } from './helpers.js'
 
 const SAMPLE_PDF = readFileSync(fileURLToPath(new URL('./sample.pdf', import.meta.url)))
 
@@ -29,14 +29,14 @@ test('a PDF uploaded with "Digitally sign" ticked shows as signed', async ({ pag
   await expect(page.getByRole('status')).toContainText(
     'lab-result.pdf is signed, saved and encrypted.',
   )
-  await expect(page.getByRole('button', { name: /lab-result\.pdf/ })).toContainText('Signed')
+  await expect(recordCard(page, 'lab-result.pdf')).toContainText('Signed')
 })
 
 test('a PDF uploaded without ticking it is not signed', async ({ page }) => {
   await choosePdf(page)
   await page.getByRole('button', { name: 'Save record' }).click()
   await expect(page.getByRole('status')).toContainText('lab-result.pdf is saved and encrypted.')
-  await expect(page.getByRole('button', { name: /lab-result\.pdf/ })).not.toContainText('Signed')
+  await expect(recordCard(page, 'lab-result.pdf')).not.toContainText('Signed')
 })
 
 test('a stored PDF can be signed from its drawer after confirmation', async ({ page }) => {
@@ -59,7 +59,7 @@ test('a stored PDF can be signed from its drawer after confirmation', async ({ p
   await drawer.getByRole('button', { name: 'Sign this PDF' }).click()
 
   await expect(drawer.getByText(/Signed with your private key on/)).toBeVisible()
-  await expect(page.getByRole('button', { name: /lab-result\.pdf/ })).toContainText('Signed')
+  await expect(recordCard(page, 'lab-result.pdf')).toContainText('Signed')
 })
 
 test('the option is only offered for PDFs', async ({ page }) => {

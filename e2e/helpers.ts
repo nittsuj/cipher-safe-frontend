@@ -33,9 +33,14 @@ export async function uploadText(page: Page, name: string, content: string) {
   await expect(page.getByRole('status')).toContainText(`${name} is saved and encrypted.`)
 }
 
+/** A record's card on the Files page (not its "Download <name>" button). */
+export function recordCard(page: Page, name: string) {
+  return page.getByRole('button', { name: new RegExp(`^(?!Download ).*${name}`) })
+}
+
 /** Open a record's drawer from the Files page. */
 export async function openRecord(page: Page, name: string) {
-  await page.getByRole('button', { name: new RegExp(name) }).click()
+  await recordCard(page, name).click()
   const drawer = page.getByRole('dialog', { name: `Record: ${name}` })
   await expect(drawer).toBeVisible()
   return drawer
