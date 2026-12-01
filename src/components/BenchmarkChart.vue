@@ -67,11 +67,38 @@ const endLabels = computed(() => {
 })
 
 const hoverIndex = ref<number | null>(null)
+/** Pointer height in viewBox units; null when driven by the keyboard. */
+const pointerY = ref<number | null>(null)
 const svg = ref<SVGSVGElement | null>(null)
+
+/** The line closest to the pointer at the hovered run; the tooltip anchors to it. */
+const nearest = computed(() => {
+  const i = hoverIndex.value
+  if (i === null) return null
+  const points = series.value
+    .filter((s) => s.samples[i] !== undefined)
+    .map((s) => ({ algorithm: s.algorithm, py: y(s.samples[i]!) }))
+  if (!points.length) return null
+  const target = pointerY.value
+  if (target === null) return points.reduce((a, b) => (b.py < a.py ? b : a)) // topmost
+  return points.reduce((a, b) => (Math.abs(b.py - target) < Math.abs(a.py - target) ? b : a))
+})
+
+/** Tooltip sits just above the nearest point, or below it when there's no room above. */
+const tooltipStyle = computed(() => {
+  if (hoverIndex.value === null || !nearest.value) return {}
+  const below = nearest.value.py < H * 0.4
+  return {
+    left: `${(x(hoverIndex.value) / W) * 100}%`,
+    top: `${(nearest.value.py / H) * 100}%`,
+    transform: below ? 'translate(-50%, 12px)' : 'translate(-50%, calc(-100% - 12px))',
+  }
+})
 
 function onMove(event: PointerEvent) {
   const box = svg.value?.getBoundingClientRect()
   if (!box) return
+  pointerY.value = ((event.clientY - box.top) / box.height) * H
   const px = ((event.clientX - box.left) / box.width) * W
   const ratio = (px - PAD.left) / plotW
   hoverIndex.value = Math.min(runs.value - 1, Math.max(0, Math.round(ratio * (runs.value - 1))))
@@ -79,6 +106,7 @@ function onMove(event: PointerEvent) {
 
 function onKey(event: KeyboardEvent) {
   const current = hoverIndex.value ?? -1
+  pointerY.value = null
   if (event.key === 'ArrowRight') hoverIndex.value = Math.min(runs.value - 1, current + 1)
   else if (event.key === 'ArrowLeft') hoverIndex.value = Math.max(0, current - 1)
   else return
@@ -146,7 +174,7 @@ const showTable = ref(false)
             v-if="hoverIndex !== null && s.samples[hoverIndex] !== undefined"
             :cx="x(hoverIndex)"
             :cy="y(s.samples[hoverIndex]!)"
-            r="5"
+            :r="nearest?.algorithm === s.algorithm ? 6.5 : 5"
             class="dot"
             :style="{ fill: s.color }"
           />
@@ -159,11 +187,16 @@ const showTable = ref(false)
       <div
         v-if="hoverIndex !== null"
         class="tooltip"
-        :style="{ left: `${(x(hoverIndex) / W) * 100}%` }"
+        :style="tooltipStyle"
         role="status"
       >
         <span class="muted small">Run {{ hoverIndex + 1 }}</span>
-        <span v-for="s in series" :key="s.algorithm" class="tip-row">
+        <span
+          v-for="s in series"
+          :key="s.algorithm"
+          class="tip-row"
+          :class="{ near: nearest?.algorithm === s.algorithm }"
+        >
           <span class="tip-key" :style="{ background: s.color }" />
           <strong>{{ formatMs(s.samples[hoverIndex] ?? 0) }}</strong>
           <span class="muted">{{ s.algorithm }}</span>
@@ -308,8 +341,7 @@ svg:focus-visible {
 
 .tooltip {
   position: absolute;
-  top: 0;
-  transform: translateX(-50%);
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
@@ -327,6 +359,10 @@ svg:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.45rem;
+}
+
+.tip-row:not(.near) {
+  opacity: 0.6;
 }
 
 .tip-key {

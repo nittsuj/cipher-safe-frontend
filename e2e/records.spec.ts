@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { PATIENT, openRecord, readDownload, signIn, uploadText } from './helpers.js'
+import { PATIENT, openRecord, readDownload, recordCard, signIn, uploadText } from './helpers.js'
 
 const NAME = 'notes.txt'
 const CONTENT = 'Blood pressure 120/80, next visit in 3 months.\n'
@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 
 test('uploads a record and lists it', async ({ page }) => {
   await uploadText(page, NAME, CONTENT)
-  await expect(page.getByRole('button', { name: new RegExp(NAME) })).toBeVisible()
+  await expect(recordCard(page, NAME)).toBeVisible()
 })
 
 test('opens a record in the preview', async ({ page }) => {
@@ -58,7 +58,7 @@ test('deletes a record', async ({ page }) => {
   await drawer.getByRole('button', { name: 'Delete record' }).click()
   await drawer.getByRole('button', { name: 'Delete for good' }).click()
 
-  await expect(page.getByRole('button', { name: new RegExp(NAME) })).toHaveCount(0)
+  await expect(recordCard(page, NAME)).toHaveCount(0)
 })
 
 test('the record drawer points to the Requests page for sharing', async ({ page }) => {
