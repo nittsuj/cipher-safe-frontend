@@ -35,7 +35,8 @@ async function handleLogout() {
 
 <template>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="topbar">
+  <!-- Sign-in and register pages are full-screen and carry their own brand. -->
+  <header v-if="auth.isAuthenticated" class="topbar">
     <div class="topbar-inner">
       <RouterLink :to="auth.isDoctor ? '/requests' : '/files'" class="brand">
         <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">

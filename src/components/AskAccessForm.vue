@@ -49,7 +49,7 @@ const ask = useAsyncAction(async () => {
       <div class="field">
         <label for="ask-category">
           What do you need?
-          <span class="hint">Optional</span>
+          <span class="optional">Optional</span>
         </label>
         <select id="ask-category" v-model="category">
           <option value="">Anything</option>
@@ -61,7 +61,7 @@ const ask = useAsyncAction(async () => {
       <div class="field wide">
         <label for="ask-message">
           Message
-          <span class="hint">Optional</span>
+          <span class="optional">Optional</span>
         </label>
         <textarea
           id="ask-message"
@@ -71,7 +71,7 @@ const ask = useAsyncAction(async () => {
           aria-describedby="ask-message-count"
           placeholder="For example: your latest lab results, for the check-up on Monday."
         />
-        <span id="ask-message-count" class="hint" aria-live="polite">
+        <span id="ask-message-count" class="hint count" aria-live="polite">
           {{ remaining }} characters left
         </span>
       </div>
@@ -104,6 +104,23 @@ const ask = useAsyncAction(async () => {
 
 .wide {
   grid-column: 1 / -1;
+}
+
+/* Inline tag, so optional and required fields keep their inputs aligned. */
+.optional {
+  margin-left: 0.4rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  vertical-align: 0.1em;
+}
+
+.count {
+  margin-top: 0.3rem;
+  text-align: right;
 }
 
 @media (max-width: 620px) {

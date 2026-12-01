@@ -8,7 +8,7 @@
  * reserved for health data; red for destructive actions only.
  */
 :root {
-  --bg: #edf2ef;
+  --bg: #cfe6df;
   --sheet: #ffffff;
   --sheet-2: #f5f8f6;
   --line: #d3ddd8;
@@ -57,6 +57,7 @@ body {
   font-size: 1.0625rem;
   line-height: 1.55;
   background: var(--bg);
+  min-height: 100vh;
   color: var(--ink);
 }
 
